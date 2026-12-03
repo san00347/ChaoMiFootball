@@ -2,46 +2,172 @@
 package com.example.chaomifootball;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.widget.*;
-import java.util.Random;
+import android.view.View;
 
 public class MainActivity extends Activity {
 
     int level = 1;
     int[] stats = {80, 80, 80, 80, 80, 80};
+    String[] statNames = {"速度", "射门", "传球", "盘带", "防守", "体力"};
 
-    final long coins = 999999999L;
-    final long diamonds = 999999999L;
-
+    long coins = 999999999L;
+    long diamonds = 999999999L;
     int protectCards = 9999;
     int recruitedPlayers = 1;
 
     String playerName = "传奇前锋";
-    String message = "欢迎来到超迷足球！";
-
-    String[] statNames = {
-        "速度", "射门", "传球",
-        "盘带", "防守", "体力"
-    };
 
     LinearLayout root;
-    Random random = new Random();
-    boolean protectNext = false;
-
-    final int BACKGROUND = Color.rgb(9, 24, 43);
-    final int BLUE = Color.rgb(20, 83, 133);
-    final int GOLD = Color.rgb(255, 204, 65);
+    TextView playerInfo;
+    TextView resourceInfo;
+    TextView statusInfo;
+    TextView[] statViews = new TextView[6];
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        showHome();
+
+        getWindow().setStatusBarColor(Color.rgb(10, 28, 43));
+        getWindow().setNavigationBarColor(Color.rgb(10, 28, 43));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.rgb(10, 28, 43));
+
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(22, 28, 22, 30);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setBackgroundColor(Color.rgb(10, 28, 43));
+
+        scroll.addView(root);
+        setContentView(scroll);
+
+        TextView title = new TextView(this);
+        title.setText("⚽ 超迷足球");
+        title.setTextSize(30);
+        title.setTextColor(Color.WHITE);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        root.addView(title, matchWrap());
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("SUPER FOOTBALL");
+        subtitle.setTextSize(12);
+        subtitle.setTextColor(Color.rgb(120, 190, 220));
+        subtitle.setGravity(Gravity.CENTER);
+        root.addView(subtitle, matchWrap());
+
+        addSpace(20);
+
+        playerInfo = new TextView(this);
+        playerInfo.setTextColor(Color.WHITE);
+        playerInfo.setTextSize(23);
+        playerInfo.setGravity(Gravity.CENTER);
+        playerInfo.setTypeface(null, Typeface.BOLD);
+        root.addView(playerInfo, matchWrap());
+
+        addSpace(15);
+
+        resourceInfo = new TextView(this);
+        resourceInfo.setTextColor(Color.YELLOW);
+        resourceInfo.setTextSize(16);
+        resourceInfo.setGravity(Gravity.CENTER);
+        root.addView(resourceInfo, matchWrap());
+
+        addSpace(18);
+
+        TextView statTitle = new TextView(this);
+        statTitle.setText("🏆 球员六项属性");
+        statTitle.setTextSize(19);
+        statTitle.setTextColor(Color.WHITE);
+        statTitle.setTypeface(null, Typeface.BOLD);
+        root.addView(statTitle, matchWrap());
+
+        for (int i = 0; i < 6; i++) {
+            statViews[i] = new TextView(this);
+            statViews[i].setTextColor(Color.WHITE);
+            statViews[i].setTextSize(16);
+            statViews[i].setPadding(14, 10, 14, 10);
+            statViews[i].setBackground(makeBackground(
+                Color.rgb(27, 55, 75), 12
+            ));
+
+            LinearLayout.LayoutParams p =
+                new LinearLayout.LayoutParams(-1, -2);
+            p.setMargins(0, 5, 0, 5);
+            root.addView(statViews[i], p);
+        }
+
+        addSpace(18);
+
+        addButton("⚡ 球员强化", () -> strengthen());
+        addButton("🛡 使用保护卡", () -> {
+            protectCards++;
+            updateUI("保护卡增加一张！");
+        });
+
+        addButton("🎁 免费球员卡包", () -> {
+            updateUI("卡包已开启！获得免费球员奖励！");
+        });
+
+        addButton("⭐ 免费招募球员", () -> {
+            recruitedPlayers++;
+            updateUI("招募成功！球队球员数量：" + recruitedPlayers);
+        });
+
+        addButton("👥 球队阵容", () -> {
+            updateUI("球队阵容：\n" + playerName +
+                "  等级 " + level +
+                "\n球队球员数量：" + recruitedPlayers);
+        });
+
+        addButton("🏋 训练中心", () -> {
+            updateUI("训练中心：\n当前综合能力：" + getPower() +
+                "\n六项属性均可通过强化提升！");
+        });
+
+        addButton("🏠 返回主界面", () -> {
+            updateUI("欢迎回到超迷足球！");
+        });
+
+        addSpace(15);
+
+        statusInfo = new TextView(this);
+        statusInfo.setTextColor(Color.rgb(170, 200, 215));
+        statusInfo.setTextSize(14);
+        statusInfo.setGravity(Gravity.CENTER);
+        statusInfo.setPadding(8, 12, 8, 12);
+        root.addView(statusInfo, matchWrap());
+
+        updateUI("欢迎来到超迷足球！");
+    }
+
+    void strengthen() {
+        if (Math.random() < 0.8) {
+            int index = (int)(Math.random() * 6);
+            int increase = 1 + (int)(Math.random() * 5);
+            stats[index] += increase;
+            level++;
+
+            updateUI("强化成功！" + statNames[index] +
+                " 增加 " + increase + " 点！");
+        } else {
+            if (protectCards > 0) {
+                protectCards--;
+                updateUI("强化失败！保护卡已生效，没有降级。");
+            } else {
+                int index = (int)(Math.random() * 6);
+                if (stats[index] > 1) stats[index]--;
+                updateUI("强化失败！" + statNames[index] + " 降低了 1 点。");
+            }
+        }
     }
 
     int getPower() {
@@ -50,202 +176,64 @@ public class MainActivity extends Activity {
         return total / 6;
     }
 
-    void showHome() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
+    void updateUI(String message) {
+        playerInfo.setText(
+            "🏆 " + playerName +
+            "\n球员等级：" + level +
+            "\n综合能力：" + getPower()
+        );
 
-        root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(22, 25, 22, 30);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setBackgroundColor(BACKGROUND);
-
-        scroll.addView(root);
-
-        TextView title = new TextView(this);
-        title.setText("⚽ 超迷足球");
-        title.setTextSize(31);
-        title.setTextColor(GOLD);
-        title.setTypeface(null, Typeface.BOLD);
-        title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 10, 0, 15);
-        root.addView(title);
-
-        addText("独立足球经理测试版 1.1", 15, Color.LTGRAY);
-        addText("━━━━━━━━━━━━━━━━", 16, GOLD);
-
-        addText("💰 金币：无限", 19, GOLD);
-        addText("💎 钻石：无限", 19, Color.CYAN);
-
-        addText("🏆 球员信息", 23, GOLD);
-        addText(playerName, 26, Color.WHITE);
-        addText("球员等级：" + level, 19, Color.WHITE);
-        addText("综合能力：" + getPower(), 24, GOLD);
-
-        addText("━━━━ 六项球员属性 ━━━━", 20, Color.CYAN);
+        resourceInfo.setText(
+            "金币：" + coins +
+            "\n钻石：" + diamonds +
+            "\n保护卡：" + protectCards
+        );
 
         for (int i = 0; i < 6; i++) {
-            addStat(statNames[i], stats[i]);
+            statViews[i].setText(
+                statNames[i] + "： " + stats[i]
+            );
         }
 
-        addText("🛡 保护卡：" + protectCards, 18, Color.GREEN);
-        addText("球队人数：" + recruitedPlayers, 18, Color.WHITE);
-
-        addText("━━━━ 游戏功能 ━━━━", 20, GOLD);
-
-        addButton("⚡ 球员强化", () -> upgrade());
-        addButton("🛡 使用保护卡", () -> useProtect());
-        addButton("🎁 免费球员卡包", () -> openPack());
-        addButton("⚽ 免费招募球员", () -> recruit());
-        addButton("🏆 球队阵容", () -> showTeam());
-        addButton("🏋 训练中心", () -> train());
-
-        addText(message, 17, GOLD);
-
-        setContentView(scroll);
-    }
-
-    void addText(String text, int size, int color) {
-        TextView view = new TextView(this);
-        view.setText(text);
-        view.setTextSize(size);
-        view.setTextColor(color);
-        view.setGravity(Gravity.CENTER);
-        view.setPadding(5, 9, 5, 9);
-        root.addView(view);
-    }
-
-    void addStat(String name, int value) {
-        TextView view = new TextView(this);
-        view.setText(name + "：" + value);
-        view.setTextSize(18);
-        view.setTextColor(Color.WHITE);
-        view.setGravity(Gravity.CENTER);
-        view.setPadding(5, 8, 5, 8);
-        root.addView(view);
-
-        ProgressBar bar = new ProgressBar(
-            this, null,
-            android.R.attr.progressBarStyleHorizontal
-        );
-        bar.setMax(200);
-        bar.setProgress(Math.min(value, 200));
-        bar.setProgressTintList(
-            ColorStateList.valueOf(GOLD)
-        );
-        bar.setProgressBackgroundTintList(
-            ColorStateList.valueOf(Color.DKGRAY)
-        );
-
-        LinearLayout.LayoutParams params =
-            new LinearLayout.LayoutParams(-1, 12);
-        params.setMargins(8, 0, 8, 8);
-        root.addView(bar, params);
+        statusInfo.setText(message);
     }
 
     void addButton(String name, Runnable action) {
-        Button button = new Button(this);
+        TextView button = new TextView(this);
         button.setText(name);
-        button.setTextSize(17);
+        button.setTextSize(18);
         button.setTextColor(Color.WHITE);
-        button.setAllCaps(false);
+        button.setGravity(Gravity.CENTER);
         button.setTypeface(null, Typeface.BOLD);
+        button.setPadding(12, 12, 12, 12);
+        button.setBackground(makeBackground(
+            Color.rgb(20, 95, 150), 18
+        ));
+        button.setClickable(true);
+        button.setFocusable(true);
 
-        button.setBackgroundTintList(
-            ColorStateList.valueOf(BLUE)
-        );
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(-1, 58);
+        p.setMargins(0, 7, 0, 7);
 
-        LinearLayout.LayoutParams params =
-            new LinearLayout.LayoutParams(-1, 62);
-
-        params.setMargins(0, 7, 0, 7);
-
-        root.addView(button, params);
+        root.addView(button, p);
         button.setOnClickListener(v -> action.run());
     }
 
-    void upgrade() {
-        if (random.nextInt(100) < 80) {
-            level++;
-
-            String result = "强化成功！\n";
-
-            for (int i = 0; i < 6; i++) {
-                int increase = 1 + random.nextInt(5);
-                stats[i] += increase;
-                result += statNames[i] + " +" + increase + "\n";
-            }
-
-            message = result;
-        } else {
-            if (protectNext && protectCards > 0) {
-                protectCards--;
-                message = "强化失败！保护卡生效，等级没有下降。";
-            } else {
-                level = Math.max(1, level - 1);
-                message = "强化失败！球员等级下降。";
-            }
-        }
-
-        protectNext = false;
-        showHome();
+    GradientDrawable makeBackground(int color, int radius) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(color);
+        bg.setCornerRadius(radius);
+        return bg;
     }
 
-    void useProtect() {
-        if (protectCards > 0) {
-            protectNext = true;
-            message = "保护卡已启用！下一次强化失败时保护等级。";
-        } else {
-            message = "保护卡不足！";
-        }
-
-        showHome();
+    LinearLayout.LayoutParams matchWrap() {
+        return new LinearLayout.LayoutParams(-1, -2);
     }
 
-    void openPack() {
-        String[] names = {
-            "传奇前锋", "超级射手",
-            "黄金中场", "铁血后卫",
-            "闪电边锋", "全能球王"
-        };
-
-        playerName = names[random.nextInt(names.length)];
-
-        for (int i = 0; i < 6; i++) {
-            stats[i] = 70 + random.nextInt(41);
-        }
-
-        level = 1;
-        message = "🎉 免费开包成功！获得：" + playerName;
-
-        showHome();
-    }
-
-    void recruit() {
-        recruitedPlayers++;
-        message = "免费招募成功！球队人数：" + recruitedPlayers;
-        showHome();
-    }
-
-    void showTeam() {
-        new AlertDialog.Builder(this)
-            .setTitle("🏆 球队阵容")
-            .setMessage(
-                "主力球员：" + playerName +
-                "\n等级：" + level +
-                "\n综合能力：" + getPower() +
-                "\n球队人数：" + recruitedPlayers
-            )
-            .setPositiveButton("返回", (d, w) -> showHome())
-            .show();
-    }
-
-    void train() {
-        for (int i = 0; i < 6; i++) {
-            stats[i] += 2;
-        }
-
-        message = "训练完成！六项属性各增加 2 点。";
-        showHome();
+    void addSpace(int height) {
+        View space = new View(this);
+        root.addView(space,
+            new LinearLayout.LayoutParams(1, height));
     }
 }

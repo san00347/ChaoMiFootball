@@ -142,7 +142,7 @@ public class MainActivity extends Activity {
         content.addView(note);
     }
 
-    private TextView playerCard(Player p) {
+    private LinearLayout playerCard(Player p) {
         LinearLayout card=vertical(); pad(card,12);
         card.setBackground(bg(0xFF17395E,0xFFB88A3B));
         TextView top=label("★ "+p.name+"     "+p.overall()+" OVR",20,0xFFFFD66B,true);

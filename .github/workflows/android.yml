@@ -30,7 +30,12 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug      - name: Inspect APK
+        run: |
+          ls -lh app/build/outputs/apk/debug/
+          file app/build/outputs/apk/debug/app-debug.apk
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | head -30
+          unzip -t app/build/outputs/apk/debug/app-debug.apk
 
       - name: Save APK
         uses: actions/upload-artifact@v4

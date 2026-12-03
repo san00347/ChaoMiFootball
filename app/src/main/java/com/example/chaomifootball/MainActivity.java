@@ -9,7 +9,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
-
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -20,320 +19,419 @@ public class MainActivity extends Activity {
     int protectCards = 9999;
     int level = 1;
 
-    int[] stats = {90, 90, 90, 90, 70, 85};
+    int[] stats = {95, 94, 96, 98, 40, 85};
     String[] statNames = {"速度", "射门", "传球", "盘带", "防守", "体力"};
 
-    String[] currentPlayers = {
+    String[] active = {
         "梅西", "C罗", "姆巴佩", "哈兰德",
-        "贝林厄姆", "维尼修斯"
+        "贝林厄姆", "维尼修斯", "萨拉赫", "凯恩"
     };
 
-    String[] legendPlayers = {
+    String[] legends = {
         "齐达内", "罗纳尔多", "贝克汉姆",
-        "罗纳尔迪尼奥", "马拉多纳", "亨利"
+        "罗纳尔迪尼奥", "马拉多纳", "亨利",
+        "罗伯特·巴乔", "卡卡"
     };
 
-    ArrayList<String> myPlayers = new ArrayList<>();
+    ArrayList<String> players = new ArrayList<>();
     Random random = new Random();
 
-    LinearLayout main;
-    LinearLayout content;
+    LinearLayout root, content;
     TextView message;
-    String currentPage = "主页";
+    String page = "主页";
+    String selected = "梅西";
 
-    int selectedPlayer = 0;
+    int gold = Color.rgb(235, 183, 65);
+    int blue = Color.rgb(35, 125, 210);
+    int dark = Color.rgb(9, 18, 37);
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    public void onCreate(Bundle b) {
+        super.onCreate(b);
 
-        getWindow().setStatusBarColor(Color.rgb(12, 22, 42));
-        getWindow().setNavigationBarColor(Color.rgb(12, 22, 42));
+        getWindow().setStatusBarColor(dark);
+        getWindow().setNavigationBarColor(dark);
 
-        myPlayers.add("梅西");
-        myPlayers.add("C罗");
-        myPlayers.add("齐达内");
+        players.add("梅西");
+        players.add("C罗");
+        players.add("齐达内");
 
-        main = new LinearLayout(this);
-        main.setOrientation(LinearLayout.VERTICAL);
-        main.setBackgroundColor(Color.rgb(12, 22, 42));
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(dark);
 
         TextView header = new TextView(this);
-        header.setText("⚽ 超迷足球 2.0");
+        header.setText("⚽  超迷足球 3.0");
         header.setTextSize(25);
         header.setTextColor(Color.WHITE);
-        header.setGravity(Gravity.CENTER);
         header.setTypeface(null, Typeface.BOLD);
+        header.setGravity(Gravity.CENTER);
         header.setPadding(10, 20, 10, 20);
-        main.addView(header);
-
-        content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(16, 12, 16, 18);
+        root.addView(header);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+
+        content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(16, 12, 16, 25);
         scroll.addView(content);
 
-        main.addView(scroll, new LinearLayout.LayoutParams(
+        root.addView(scroll, new LinearLayout.LayoutParams(
             -1, 0, 1
         ));
 
         LinearLayout nav = new LinearLayout(this);
-        nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setBackgroundColor(Color.rgb(22, 38, 65));
+        nav.setBackgroundColor(Color.rgb(19, 35, 61));
 
         addNav(nav, "主页", "🏠");
         addNav(nav, "阵容", "👥");
         addNav(nav, "训练", "⚡");
         addNav(nav, "卡包", "🎁");
 
-        main.addView(nav, new LinearLayout.LayoutParams(-1, 65));
+        root.addView(nav, new LinearLayout.LayoutParams(-1, 76));
 
-        setContentView(main);
+        setContentView(root);
         showPage("主页");
     }
 
-    void addNav(LinearLayout nav, String page, String icon) {
-        TextView button = new TextView(this);
-        button.setText(icon + "\n" + page);
-        button.setTextColor(Color.WHITE);
-        button.setTextSize(14);
-        button.setGravity(Gravity.CENTER);
-        nav.addView(button, new LinearLayout.LayoutParams(
-            0, -1, 1
-        ));
-        button.setOnClickListener(v -> showPage(page));
+    GradientDrawable bg(int c1, int c2, int radius) {
+        GradientDrawable d = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{c1, c2}
+        );
+        d.setCornerRadius(radius);
+        return d;
     }
 
-    void showPage(String page) {
-        currentPage = page;
+    TextView text(String value, int size, int color) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        return t;
+    }
+
+    void addNav(LinearLayout nav, String name, String emoji) {
+        TextView t = text(emoji + "\n" + name, 16, Color.WHITE);
+        t.setGravity(Gravity.CENTER);
+        t.setTypeface(null, Typeface.BOLD);
+        nav.addView(t, new LinearLayout.LayoutParams(0, -1, 1));
+        t.setOnClickListener(v -> showPage(name));
+    }
+
+    void showPage(String name) {
+        page = name;
         content.removeAllViews();
 
-        if (page.equals("主页")) showHome();
-        if (page.equals("阵容")) showSquad();
-        if (page.equals("训练")) showTraining();
-        if (page.equals("卡包")) showPacks();
+        if (name.equals("主页")) home();
+        if (name.equals("阵容")) squad();
+        if (name.equals("训练")) training();
+        if (name.equals("卡包")) packs();
+
+        content.setFocusableInTouchMode(true);
+        content.requestFocus();
     }
 
-    void showHome() {
-        addTitle("🏆 我的足球俱乐部");
-
-        addPanel("俱乐部等级：LV." + level
-            + "\n金币：" + coins
-            + "\n钻石：" + diamonds
-            + "\n保护卡：" + protectCards);
-
-        addTitle("⭐ 我的球星");
-
-        addPlayerCard("梅西", "现役球星", 95);
-        addPlayerCard("C罗", "现役球星", 94);
-        addPlayerCard("齐达内", "经典传奇", 96);
-
-        addButton("进入球员阵容", () -> showPage("阵容"));
-        addButton("进入训练中心", () -> showPage("训练"));
-        addButton("打开球员卡包", () -> showPage("卡包"));
+    void title(String value) {
+        TextView t = text(value, 24, Color.WHITE);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setPadding(4, 16, 4, 14);
+        content.addView(t);
     }
 
-    void showSquad() {
-        addTitle("👥 球员阵容");
-        addPanel("球队球员数量：" + myPlayers.size());
+    void panel(String value) {
+        TextView t = text(value, 17, Color.WHITE);
+        t.setPadding(18, 17, 18, 17);
+        t.setBackground(bg(
+            Color.rgb(30, 53, 87),
+            Color.rgb(17, 35, 63), 18
+        ));
 
-        for (int i = 0; i < myPlayers.size(); i++) {
-            final int index = i;
-            String name = myPlayers.get(i);
-            addPlayerCard(name, "我的球队球员", 90 + random.nextInt(8));
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(-1, -2);
+        p.setMargins(0, 6, 0, 9);
+        content.addView(t, p);
+    }
 
-            addButton("选择 " + name, () -> {
-                selectedPlayer = index;
-                if (name.equals("梅西")) {
-                    stats = new int[]{95, 94, 96, 98, 40, 85};
-                } else if (name.equals("C罗")) {
-                    stats = new int[]{92, 98, 82, 90, 45, 92};
-                } else {
-                    stats = new int[]{85, 88, 98, 95, 70, 85};
-                }
+    void button(String value, Runnable action) {
+        TextView t = text(value, 19, Color.WHITE);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(12, 14, 12, 14);
+        t.setBackground(bg(
+            Color.rgb(28, 113, 195),
+            Color.rgb(19, 69, 135), 18
+        ));
+
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(-1, 66);
+        p.setMargins(0, 7, 0, 7);
+        content.addView(t, p);
+        t.setOnClickListener(v -> action.run());
+    }
+
+    void card(String name, String type, int power) {
+        boolean legend = type.contains("传奇");
+
+        int c1 = legend
+            ? Color.rgb(178, 113, 24)
+            : Color.rgb(48, 91, 174);
+
+        int c2 = legend
+            ? Color.rgb(91, 46, 13)
+            : Color.rgb(31, 39, 111);
+
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setGravity(Gravity.CENTER);
+        outer.setPadding(15, 18, 15, 18);
+        outer.setBackground(bg(c1, c2, 22));
+
+        TextView rarity = text(
+            legend ? "✦  LEGEND  ✦" : "★  SUPER STAR  ★",
+            15, Color.WHITE
+        );
+        rarity.setTypeface(null, Typeface.BOLD);
+        outer.addView(rarity);
+
+        TextView portrait = text("⚽", 66, Color.WHITE);
+        portrait.setGravity(Gravity.CENTER);
+        portrait.setPadding(0, 10, 0, 10);
+        outer.addView(portrait);
+
+        TextView nameView = text(name, 29, Color.WHITE);
+        nameView.setGravity(Gravity.CENTER);
+        nameView.setTypeface(null, Typeface.BOLD);
+        outer.addView(nameView);
+
+        TextView score = text(
+            "综合能力  " + power,
+            22, Color.rgb(255, 225, 125)
+        );
+        score.setGravity(Gravity.CENTER);
+        score.setTypeface(null, Typeface.BOLD);
+        outer.addView(score);
+
+        TextView typeView = text(type, 15, Color.WHITE);
+        typeView.setGravity(Gravity.CENTER);
+        typeView.setPadding(0, 8, 0, 0);
+        outer.addView(typeView);
+
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(-1, -2);
+        p.setMargins(0, 9, 0, 13);
+        content.addView(outer, p);
+    }
+
+    void home() {
+        title("🏆 我的足球俱乐部");
+
+        LinearLayout banner = new LinearLayout(this);
+        banner.setOrientation(LinearLayout.VERTICAL);
+        banner.setPadding(20, 22, 20, 22);
+        banner.setBackground(bg(
+            Color.rgb(20, 106, 94),
+            Color.rgb(9, 43, 60), 22
+        ));
+
+        TextView welcome = text(
+            "SUPER FOOTBALL CLUB", 16, Color.WHITE
+        );
+        banner.addView(welcome);
+
+        TextView team = text(
+            "冠军之路，从这里开始！", 24, Color.WHITE
+        );
+        team.setTypeface(null, Typeface.BOLD);
+        team.setPadding(0, 15, 0, 15);
+        banner.addView(team);
+
+        TextView resources = text(
+            "金币  " + coins + "\n钻石  " + diamonds,
+            17, Color.WHITE
+        );
+        banner.addView(resources);
+
+        content.addView(banner);
+
+        title("🌟 明星球员");
+
+        card("梅西", "现役球星", 95);
+        card("C罗", "现役球星", 94);
+        card("齐达内", "经典传奇", 96);
+
+        button("进入我的阵容  ➜", () -> showPage("阵容"));
+        button("进入训练中心  ➜", () -> showPage("训练"));
+        button("进入球员卡包  ➜", () -> showPage("卡包"));
+    }
+
+    void squad() {
+        title("👥 我的梦幻阵容");
+        panel("球队人数：" + players.size()
+            + "\n球队等级：LV." + level);
+
+        TextView pitch = text(
+            "             ⚽\n\n"
+            + "       前锋   前锋\n\n"
+            + "           中场\n\n"
+            + "     中场       中场\n\n"
+            + "后卫   后卫   后卫   后卫\n\n"
+            + "             门将",
+            19, Color.WHITE
+        );
+        pitch.setGravity(Gravity.CENTER);
+        pitch.setPadding(10, 25, 10, 25);
+        pitch.setBackground(bg(
+            Color.rgb(22, 111, 67),
+            Color.rgb(9, 69, 43), 18
+        ));
+        content.addView(pitch);
+
+        title("我的球员");
+
+        for (String name : players) {
+            final String chosen = name;
+            boolean legend = contains(legends, name);
+            card(name, legend ? "经典传奇" : "现役球星", 92);
+
+            button("选择 " + name, () -> {
+                selected = chosen;
+                loadStats(chosen);
                 showPage("训练");
             });
         }
     }
 
-    void showTraining() {
-        String name = myPlayers.get(
-            Math.min(selectedPlayer, myPlayers.size() - 1)
-        );
+    void training() {
+        title("⚡ 球员强化中心");
 
-        addTitle("⚡ 球员训练中心");
-        addPlayerCard(name, "当前训练球员", getPower());
+        card(selected,
+            contains(legends, selected) ? "经典传奇" : "现役球星",
+            getPower());
 
-        addPanel("球员等级：" + level
+        panel("球员等级：LV." + level
             + "\n综合能力：" + getPower()
             + "\n保护卡：" + protectCards);
 
-        addTitle("六项球员属性");
+        title("六项球员能力");
 
         for (int i = 0; i < 6; i++) {
-            addPanel(statNames[i] + "：" + stats[i]);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(12, 10, 12, 10);
+            row.setBackground(bg(
+                Color.rgb(30, 53, 87),
+                Color.rgb(17, 35, 63), 12
+            ));
+
+            TextView n = text(statNames[i], 17, Color.WHITE);
+            row.addView(n, new LinearLayout.LayoutParams(
+                0, -2, 1
+            ));
+
+            TextView value = text(
+                String.valueOf(stats[i]), 20,
+                Color.rgb(255, 211, 100)
+            );
+            value.setTypeface(null, Typeface.BOLD);
+            row.addView(value);
+
+            LinearLayout.LayoutParams p =
+                new LinearLayout.LayoutParams(-1, -2);
+            p.setMargins(0, 4, 0, 4);
+            content.addView(row, p);
         }
 
-        addButton("⚡ 开始球员强化", () -> strengthen());
-        addButton("🛡 增加保护卡", () -> {
+        button("⚡ 开始强化", () -> strengthen());
+
+        button("🛡 使用保护卡", () -> {
             protectCards++;
-            showTraining();
-            showMessage("保护卡增加一张！");
+            showPage("训练");
+            toast("保护卡增加一张！");
         });
+
+        button("返回球员阵容", () -> showPage("阵容"));
     }
 
-    void showPacks() {
-        addTitle("🎁 球员卡包中心");
-        addPanel("金币：" + coins + "\n钻石：" + diamonds);
+    void packs() {
+        title("🎁 豪华球员卡包");
 
-        addPlayerCard("现役球星卡包", "包含梅西、C罗、姆巴佩等", 90);
-        addButton("免费开启现役球星卡包", () -> openPack(false));
+        panel("免费开包次数不限\n金币：" + coins
+            + "\n钻石：" + diamonds);
 
-        addPlayerCard("经典传奇卡包", "包含齐达内、大罗、贝克汉姆等", 95);
-        addButton("免费开启经典传奇卡包", () -> openPack(true));
+        card("现役巨星卡包", "现役球星", 95);
+        button("开启现役球星卡包", () -> openPack(false));
 
-        addButton("免费球员招募", () -> {
-            String name = currentPlayers[
-                random.nextInt(currentPlayers.length)
-            ];
-            recruit(name);
-        });
+        card("经典传奇卡包", "经典传奇", 99);
+        button("开启经典传奇卡包", () -> openPack(true));
+
+        button("免费随机招募", () -> openPack(random.nextBoolean()));
     }
 
     void openPack(boolean legend) {
-        String[] pool = legend ? legendPlayers : currentPlayers;
+        String[] pool = legend ? legends : active;
         String name = pool[random.nextInt(pool.length)];
-        recruit(name);
-    }
 
-    void recruit(String name) {
-        myPlayers.add(name);
+        players.add(name);
         showPage("卡包");
-        showMessage("🎉 招募成功！获得球员：" + name);
+        toast("🎉 恭喜获得：" + name);
     }
 
     void strengthen() {
         if (random.nextInt(100) < 80) {
-            int index = random.nextInt(6);
-            int increase = 1 + random.nextInt(5);
-            stats[index] += increase;
+            int i = random.nextInt(6);
+            int add = random.nextInt(5) + 1;
+            stats[i] += add;
             level++;
-            showTraining();
-            showMessage("强化成功！" + statNames[index]
-                + " 增加 " + increase + " 点！");
+            showPage("训练");
+            toast("强化成功！" + statNames[i]
+                + " +" + add);
+        } else if (protectCards > 0) {
+            protectCards--;
+            showPage("训练");
+            toast("强化失败，保护卡生效！");
         } else {
-            if (protectCards > 0) {
-                protectCards--;
-                showTraining();
-                showMessage("强化失败，保护卡已生效！");
-            } else {
-                int index = random.nextInt(6);
-                if (stats[index] > 1) stats[index]--;
-                showTraining();
-                showMessage("强化失败！" + statNames[index]
-                    + " 降低 1 点。");
-            }
+            int i = random.nextInt(6);
+            if (stats[i] > 1) stats[i]--;
+            showPage("训练");
+            toast("强化失败！" + statNames[i] + " -1");
+        }
+    }
+
+    void loadStats(String name) {
+        if (name.equals("梅西")) {
+            stats = new int[]{95,94,96,98,40,85};
+        } else if (name.equals("C罗")) {
+            stats = new int[]{92,98,82,90,45,92};
+        } else if (name.equals("姆巴佩")) {
+            stats = new int[]{99,94,85,96,38,90};
+        } else if (name.equals("哈兰德")) {
+            stats = new int[]{90,98,75,85,45,92};
+        } else if (name.equals("齐达内")) {
+            stats = new int[]{82,91,99,96,75,85};
+        } else if (name.equals("罗纳尔多")) {
+            stats = new int[]{96,98,85,97,35,88};
+        } else {
+            stats = new int[]{88,90,90,92,65,88};
         }
     }
 
     int getPower() {
         int total = 0;
-        for (int value : stats) total += value;
+        for (int s : stats) total += s;
         return total / 6;
     }
 
-    void addTitle(String text) {
-        TextView title = new TextView(this);
-        title.setText(text);
-        title.setTextSize(21);
-        title.setTextColor(Color.WHITE);
-        title.setTypeface(null, Typeface.BOLD);
-        title.setPadding(4, 14, 4, 12);
-        content.addView(title);
+    boolean contains(String[] array, String value) {
+        for (String s : array) {
+            if (s.equals(value)) return true;
+        }
+        return false;
     }
 
-    void addPanel(String text) {
-        TextView panel = new TextView(this);
-        panel.setText(text);
-        panel.setTextSize(16);
-        panel.setTextColor(Color.WHITE);
-        panel.setPadding(16, 15, 16, 15);
-        panel.setBackground(background(
-            Color.rgb(29, 49, 78), 14
-        ));
-
-        LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(-1, -2);
-        p.setMargins(0, 5, 0, 7);
-        content.addView(panel, p);
-    }
-
-    void addPlayerCard(String name, String type, int power) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER);
-        card.setPadding(15, 18, 15, 18);
-        card.setBackground(background(
-            Color.rgb(36, 68, 105), 18
-        ));
-
-        TextView star = new TextView(this);
-        star.setText("⭐");
-        star.setTextSize(25);
-        star.setGravity(Gravity.CENTER);
-        card.addView(star);
-
-        TextView player = new TextView(this);
-        player.setText(name);
-        player.setTextSize(25);
-        player.setTextColor(Color.WHITE);
-        player.setTypeface(null, Typeface.BOLD);
-        player.setGravity(Gravity.CENTER);
-        card.addView(player);
-
-        TextView info = new TextView(this);
-        info.setText(type + "\n综合能力 " + power);
-        info.setTextSize(15);
-        info.setTextColor(Color.rgb(230, 220, 170));
-        info.setGravity(Gravity.CENTER);
-        card.addView(info);
-
-        LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(-1, -2);
-        p.setMargins(0, 7, 0, 10);
-        content.addView(card, p);
-    }
-
-    void addButton(String text, Runnable action) {
-        TextView button = new TextView(this);
-        button.setText(text);
-        button.setTextSize(17);
-        button.setTextColor(Color.WHITE);
-        button.setTypeface(null, Typeface.BOLD);
-        button.setGravity(Gravity.CENTER);
-        button.setPadding(10, 12, 10, 12);
-        button.setBackground(background(
-            Color.rgb(25, 105, 165), 16
-        ));
-
-        LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(-1, 58);
-        p.setMargins(0, 7, 0, 7);
-        content.addView(button, p);
-
-        button.setOnClickListener(v -> action.run());
-    }
-
-    GradientDrawable background(int color, int radius) {
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(color);
-        bg.setCornerRadius(radius);
-        return bg;
-    }
-
-    void showMessage(String text) {
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+    void toast(String value) {
+        Toast.makeText(this, value, Toast.LENGTH_LONG).show();
     }
 }

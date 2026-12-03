@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>超迷足球</title>
+<style>
+:root{--bg:#071426;--panel:#102640;--gold:#f5c75e;--muted:#9fb2c8;--green:#28b879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#1c4263,#071426 55%);color:#f5f8fc;font-family:system-ui,"Noto Sans SC",sans-serif}
+header{padding:22px 18px 14px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px}.logo span{color:var(--gold)}
+.wallet{font-size:12px;color:var(--gold);text-align:right}
+main{padding:0 16px 96px}.hero{background:linear-gradient(130deg,#173d58,#10223c);border:1px solid #31516e;border-radius:22px;padding:20px;position:relative;overflow:hidden}
+.kicker{color:var(--gold);font-size:11px;letter-spacing:2px}.hero h1{font-size:27px;margin:8px 0}.hero p{color:var(--muted);font-size:13px;margin:0 0 18px}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;background:var(--gold);color:#18263a;font-size:14px}
+.rating{position:absolute;right:18px;top:30px;text-align:center;border:1px solid #52708a;border-radius:18px;padding:12px;background:#0a1b30aa}
+.rating b{display:block;font-size:30px;color:var(--gold)}.rating small{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.stat,.tile,.player{background:#102640;border:1px solid #23425e;border-radius:15px;padding:13px}
+.stat small,.muted{color:var(--muted);font-size:11px}.stat strong{display:block;margin-top:5px;font-size:17px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.section h2{font-size:16px;margin:0}.section small{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{min-height:92px;text-align:left;color:white;background:linear-gradient(145deg,#173754,#10243c)}
+.tile .emoji{font-size:24px}.tile b{display:block;margin-top:8px}.tile small{color:var(--muted)}
+.squad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.player{text-align:center;padding:12px 5px}.player .face{font-size:28px}.player b{display:block;font-size:12px}.player small{color:var(--gold)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#08182beF;border-top:1px solid #29445d;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:#9fb2c8;padding:6px;font-size:11px}nav button.active{color:var(--gold)}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#e9f2ff;color:#10243c;padding:10px 16px;border-radius:20px;display:none;font-size:13px}
+
+.modal{position:fixed;inset:0;background:#020916d9;display:none;align-items:flex-end;z-index:5}
+.modal.show{display:flex}.sheet{width:100%;background:#102640;border:1px solid #31516e;border-radius:24px 24px 0 0;padding:20px 17px 30px;max-height:88vh;overflow:auto}
+.sheethead{display:flex;justify-content:space-between;align-items:center}.sheet h2{margin:0;font-size:19px}.close{background:#263f59;color:white;padding:8px 12px}
+.playerhero{display:flex;align-items:center;gap:14px;margin:16px 0;padding:14px;background:linear-gradient(120deg,#183c5b,#0b1b30);border-radius:16px}
+.playerportrait{width:72px;height:92px;border-radius:12px;background:linear-gradient(150deg,#e4c77d,#765b30);display:grid;place-items:center;font-size:38px}
+.progress{height:9px;background:#263e56;border-radius:20px;overflow:hidden;margin:7px 0 13px}.progress i{display:block;height:100%;width:70%;background:linear-gradient(90deg,#28b879,#f5c75e)}
+.attrgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.attr{background:#0a1c30;padding:10px;border-radius:10px;display:flex;justify-content:space-between;font-size:12px}
+.enhanceaction{width:100%;margin-top:14px}.hint{font-size:11px;color:#9fb2c8;line-height:1.5}
+</style></head><body>
+<header><div class="logo">⚽ 超迷<span>足球</span></div><div class="wallet">测试账户<br>🪙 <span id="coins">350000</span>　💎 <span id="gems">1200</span></div></header>
+<main>
+<section class="hero"><div class="kicker">FOOTBALL CLUB • TEST BUILD 0.1</div><h1>打造你的冠军球队</h1><p>收集球星 · 排兵布阵 · 冲击巅峰</p><button onclick="match()">开始比赛　→</button><div class="rating"><small>阵容评分</small><b id="rating">981</b><small>CLUB OVR</small></div></section>
+<div class="stats"><div class="stat"><small>球队等级</small><strong>Lv. 12</strong></div><div class="stat"><small>比赛胜场</small><strong id="wins">38</strong></div><div class="stat"><small>连胜纪录</small><strong id="streak">6</strong></div></div>
+<div class="section"><h2>俱乐部中心</h2><small>独立离线测试</small></div>
+<div class="tiles">
+<button class="tile" onclick="show('阵容管理：当前阵型 4-2-4')"><span class="emoji">👥</span><b>球队阵容</b><small>管理你的首发球员</small></button>
+<button class="tile" onclick="pack()"><span class="emoji">🎁</span><b>免费礼包</b><small>领取测试奖励</small></button>
+<button class="tile" onclick="scout()"><span class="emoji">🃏</span><b>球探招募</b><small>抽取随机球员</small></button>
+<button class="tile" onclick="openEnhance()"><span class="emoji">⬆️</span><b>球员强化</b><small>升级属性、激发潜力</small></button>
+<button class="tile" onclick="show('战术中心：4-2-4 / 4-3-3 / 3-5-2')"><span class="emoji">📋</span><b>战术设置</b><small>调整你的比赛风格</small></button>
+</div>
+<div class="section"><h2>明星球员</h2><small>演示阵容</small></div>
+<div class="squad">
+<div class="player"><div class="face">🌟</div><b>前锋 A</b><small>OVR 94</small></div>
+<div class="player"><div class="face">⚡</div><b>中场 B</b><small>OVR 92</small></div>
+<div class="player"><div class="face">🧤</div><b>门将 C</b><small>OVR 90</small></div>
+</div>
+<div class="section"><h2>球员强化中心</h2><small>本地测试功能</small></div>
+<div class="tile" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+  <div><b>明星球员 · 前锋 A</b><small id="enhanceInfo">等级 123　实力 12549</small></div>
+  <button onclick="openEnhance()">强化 +</button>
+</div>
+</main>
+<nav><button class="active" onclick="show('俱乐部首页')">🏠<br>首页</button><button onclick="show('球队阵容')">👥<br>阵容</button><button onclick="pack()">🎁<br>礼包</button><button onclick="show('比赛记录：本地演示数据')">🏆<br>赛事</button><button onclick="show('设置：本版本为独立离线演示')">⚙️<br>设置</button></nav>
+
+<div class="modal" id="enhanceModal" onclick="if(event.target===this)closeEnhance()">
+ <div class="sheet">
+  <div class="sheethead"><h2>球员强化中心</h2><button class="close" onclick="closeEnhance()">关闭</button></div>
+  <div class="playerhero">
+   <div class="playerportrait">⚽</div>
+   <div style="flex:1"><div class="kicker">STAR PLAYER · ST</div><b style="font-size:18px">前锋 A</b><div class="muted">主力前锋 · 4-2-4</div><div style="margin-top:7px">综合评分 <b id="enhOVR" style="color:var(--gold)">94</b></div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:12px"><span>球员等级 <b id="enhLevel">123</b></span><span>潜力 <b id="enhPotential">7</b></span></div>
+  <div class="progress"><i id="enhProgress"></i></div>
+  <div class="section"><h2>核心属性</h2><small>强化后逐步提升</small></div>
+  <div class="attrgrid">
+   <div class="attr"><span>射门</span><b id="aShot">128</b></div><div class="attr"><span>速度</span><b id="aSpeed">121</b></div>
+   <div class="attr"><span>盘带</span><b id="aDribble">125</b></div><div class="attr"><span>传球</span><b id="aPass">112</b></div>
+   <div class="attr"><span>力量</span><b id="aPower">118</b></div><div class="attr"><span>体能</span><b id="aStamina">115</b></div>
+  </div>
+  <p class="hint">强化消耗本地测试金币，不涉及真实充值或原版游戏数据。每次强化随机提升少量属性。</p>
+  <button class="enhanceaction" onclick="enhance()">强化球员　·　消耗 <span id="enhCost">81,500</span> 金币</button>
+ </div>
+</div>
+<div id="toast"></div>
+<script>
+let coins=Number(localStorage.coins||350000),gems=Number(localStorage.gems||1200),wins=Number(localStorage.wins||38),streak=6;
+function sync(){let info=document.getElementById('enhanceInfo');if(info)info.textContent='等级 '+(Number(localStorage.playerLevel||123))+'　实力 '+(Number(localStorage.playerPower||12549));document.getElementById('coins').textContent=coins.toLocaleString('zh-CN');document.getElementById('gems').textContent=gems.toLocaleString('zh-CN');document.getElementById('wins').textContent=wins;localStorage.coins=coins;localStorage.gems=gems;localStorage.wins=wins}
+function show(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2100)}
+function pack(){coins+=50000;gems+=100;sync();show('礼包领取成功：金币 +50,000，钻石 +100')}
+function scout(){if(gems<100){show('钻石不足');return}gems-=100;sync();let n=Math.floor(78+Math.random()*20);document.getElementById('rating').textContent=Math.max(Number(document.getElementById('rating').textContent),n);show('招募成功！获得一名 OVR '+n+' 球员')}
+let playerLevel=Number(localStorage.playerLevel||123), playerPower=Number(localStorage.playerPower||12549);
+let attrs=JSON.parse(localStorage.playerAttrs||'{"shot":128,"speed":121,"dribble":125,"pass":112,"power":118,"stamina":115}');
+function openEnhance(){document.getElementById('enhanceModal').classList.add('show');renderEnhance()}
+function closeEnhance(){document.getElementById('enhanceModal').classList.remove('show')}
+function renderEnhance(){
+  const cost=20000+playerLevel*500;
+  document.getElementById('enhLevel').textContent=playerLevel;
+  document.getElementById('enhPotential').textContent=Math.max(1,10-Math.floor((playerLevel-123)/5));
+  document.getElementById('enhOVR').textContent=Math.min(99,94+Math.floor((playerLevel-123)/4));
+  document.getElementById('enhCost').textContent=cost.toLocaleString('zh-CN');
+  document.getElementById('enhProgress').style.width=(playerLevel%10)*10+'%';
+  document.getElementById('aShot').textContent=attrs.shot;
+  document.getElementById('aSpeed').textContent=attrs.speed;
+  document.getElementById('aDribble').textContent=attrs.dribble;
+  document.getElementById('aPass').textContent=attrs.pass;
+  document.getElementById('aPower').textContent=attrs.power;
+  document.getElementById('aStamina').textContent=attrs.stamina;
+}
+function enhance(){
+  const cost=20000+playerLevel*500;
+  if(coins<cost){show('金币不足，需要 '+cost.toLocaleString('zh-CN')+' 金币');return}
+  coins-=cost;playerLevel++;playerPower+=Math.floor(35+Math.random()*26);
+  const keys=Object.keys(attrs), key=keys[Math.floor(Math.random()*keys.length)];
+  attrs[key]+=Math.floor(1+Math.random()*4);
+  localStorage.playerLevel=playerLevel;localStorage.playerPower=playerPower;localStorage.playerAttrs=JSON.stringify(attrs);
+  sync();renderEnhance();show('强化成功！'+key+' 属性提升');
+}
+function match(){let win=Math.random()>.42;if(win){wins++;coins+=12000;streak++;show('比赛胜利！金币 +12,000')}else{coins+=3000;streak=0;show('比赛结束，获得参与奖励 +3,000')}document.getElementById('streak').textContent=streak;sync()}
+sync();
+</script></body></html>
